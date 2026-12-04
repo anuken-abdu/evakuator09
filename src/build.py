@@ -5,7 +5,7 @@ from data import *
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-VER = "2612050200"
+VER = "2612050230"
 TODAY = datetime.date.today().isoformat()
 E = lambda s: html.escape(str(s), quote=True)
 WA_URL = lambda t=WA_TEXT: f"https://wa.me/{WA}?text=" + __import__("urllib.parse").parse.quote(t)
@@ -289,7 +289,7 @@ def build_meta():
     icons = [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": p} for n in (192, 512) for p in ("any", "maskable")]
     (DIST / "site.webmanifest").write_text(json.dumps({"id": "/prilozhenie/", "name": BRAND, "short_name": "Эвакуатор 09", "lang": "ru", "dir": "ltr",
         "description": f"Вызов эвакуатора в Караганде и межгород по Казахстану: звонок, WhatsApp и отправка геолокации в один тап.",
-        "start_url": "/prilozhenie/?app=1", "scope": "/", "display": "standalone", "orientation": "portrait",
+        "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
         "background_color": "#141414", "theme_color": "#111111", "categories": ["auto", "travel", "utilities"], "icons": icons,
         "shortcuts": [{"name": "Позвонить диспетчеру", "short_name": "Позвонить", "url": "/prilozhenie/?do=call", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
                       {"name": "Отправить геолокацию в WhatsApp", "short_name": "Геолокация", "url": "/prilozhenie/?do=geo", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}]},

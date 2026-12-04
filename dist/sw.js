@@ -1,6 +1,6 @@
 /* Эвакуатор 09: офлайн-режим приложения. Версия кэша = VER из build.py */
 "use strict";
-var VER = "2612050200";
+var VER = "2612050230";
 var CACHE = "ev09-" + VER;
 var APP = "/prilozhenie/";
 var CORE = [

@@ -153,7 +153,6 @@
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   if (standalone && location.pathname.indexOf("/prilozhenie/") === 0) {
     root.classList.add("is-app");
-    Array.prototype.forEach.call(document.querySelectorAll("[data-app]"), function (el) { el.textContent = el.getAttribute("data-app"); });
   }
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
