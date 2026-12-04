@@ -300,3 +300,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .chat-open .mbar{display:none}
 }
 @media (prefers-reduced-motion:reduce){.dots i{animation:none}}
+
+/* ---------- приложение на телефон ---------- */
+.app-act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px;max-width:860px}
+.app-b{width:100%;cursor:pointer}
+.btn-g{background:#fff;border-color:#fff;color:var(--ink)}
+.btn-g:disabled{opacity:.6;cursor:progress}
+.app-st{grid-column:1/-1;min-height:1.4em;font-size:16px;color:#f1efe9}
+.inst-b{width:100%;max-width:420px;margin-bottom:24px;cursor:pointer}
+.inst-ok{margin-bottom:24px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:700;font-size:18px}
+.is-app .hdr,.is-app .crumbs,.is-app .app-web,.is-app .ftr,.is-app .mbar,.is-app .fl-back{display:none}
+.is-app .app-hero .ph-in{min-height:100svh;justify-content:center;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.is-app .app-act{grid-template-columns:minmax(0,1fr)}
+.is-app .app-b{min-height:72px;font-size:26px}
+@media (max-width:767px){
+  .app-act{grid-template-columns:minmax(0,1fr)}
+  .app-b{min-height:60px}
+}
+.inst-b[hidden],.inst-ok[hidden]{display:none}

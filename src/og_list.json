@@ -15,6 +15,10 @@
   "uslugi-evakuaciya-vnedorozhnikov",
   "Внедорожники и кроссоверы"
  ],
+ "/uslugi/gruzovoy-evakuator/": [
+  "uslugi-gruzovoy-evakuator",
+  "Грузовой эвакуатор"
+ ],
  "/uslugi/evakuaciya-posle-dtp/": [
   "uslugi-evakuaciya-posle-dtp",
   "Эвакуация после ДТП"
@@ -74,5 +78,9 @@
  "/politika/": [
   "politika",
   "Политика конфиденциальности"
+ ],
+ "/prilozhenie/": [
+  "home",
+  "Приложение на телефон"
  ]
 }

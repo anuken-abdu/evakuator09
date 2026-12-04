@@ -5,7 +5,7 @@ from data import *
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-VER = "2610251700"
+VER = "2612050200"
 TODAY = datetime.date.today().isoformat()
 E = lambda s: html.escape(str(s), quote=True)
 WA_URL = lambda t=WA_TEXT: f"https://wa.me/{WA}?text=" + __import__("urllib.parse").parse.quote(t)
@@ -65,7 +65,7 @@ def footer():
 <div class="ftr-top"><a class="ftr-tel" href="tel:{TEL}" data-ev="call">{PHONE_LOCAL}</a><p>{HOURS}. Караганда, Темиртау, Карагандинская область, межгород по Казахстану.</p></div>
 <div class="ftr-g"><div class="f-col"><h4>Услуги</h4><ul>{svc}<li><a href="/mezhgorod/">Межгород</a></li></ul></div>
 <div class="f-col"><h4>Межгород</h4><ul>{rts}</ul></div>
-<div class="f-col"><h4>Сайт</h4><ul>{pages}<li><a href="{WA_URL()}" target="_blank" rel="noopener" data-ev="wa">WhatsApp</a></li><li><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram {INSTAGRAM_NICK}</a></li></ul></div></div>
+<div class="f-col"><h4>Сайт</h4><ul>{pages}<li><a href="{WA_URL()}" target="_blank" rel="noopener" data-ev="wa">WhatsApp</a></li><li><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram {INSTAGRAM_NICK}</a></li><li><a href="/prilozhenie/">Приложение на телефон</a></li></ul></div></div>
 <div class="ftr-b">{logo()}<span>© {datetime.date.today().year} {BRAND}</span><a href="/politika/">Политика конфиденциальности</a><a href="{DEV_URL}" target="_blank" rel="noopener">Разработка сайта — {DEV_NAME}</a></div></div></footer>
 <div class="mbar">{cta(call_label="Позвонить")}</div>
 <div class="fl" aria-label="Навигация по странице"><button class="fl-b fl-back" type="button" aria-label="Назад" hidden>{ic("back")}</button><button class="fl-b fl-top" type="button" aria-label="Наверх" hidden>{ic("up")}</button><button class="fl-b fl-chat" type="button" aria-label="Задать вопрос в чате" aria-controls="chat" aria-expanded="false">{ic("chat")}<span>Вопрос</span></button></div>
@@ -248,6 +248,28 @@ def build_misc():
     body = f"""<section class="ph ph-s"><div class="wrap ph-in"><h1>Страница не найдена</h1><p>Возможно, она была перемещена. Нужен эвакуатор — звоните.</p>{cta()}</div></section>{blk("Что перевозим", svc_rows())}"""
     write("/404/", page("/404/", f"Страница не найдена — {BRAND}", "Страница не найдена.", body, og="home").replace('content="index,follow,max-image-preview:large"', 'content="noindex"'))
 
+def build_app():
+    url = "/prilozhenie/"
+    geo_txt = WA_TEXT + " Я здесь:"
+    actions = f'''<div class="app-act">
+<a class="btn btn-a app-b" href="tel:{TEL}" data-ev="call">{ic("phone")}<span>Позвонить</span></a>
+<button class="btn btn-g app-b" type="button" id="appGeo" data-ev="wa" data-wa="{WA}" data-txt="{E(geo_txt)}">{ic("pin")}<span>Где я: отправить</span></button>
+<a class="btn btn-w app-b" href="{WA_URL()}" target="_blank" rel="noopener" data-ev="wa">{ic("wa")}<span>WhatsApp</span></a>
+<p class="app-st" id="appSt" role="status" aria-live="polite"></p></div>'''
+    inst = f'''<div class="inst"><button class="btn btn-a inst-b" type="button" id="instBtn" hidden><span>Установить приложение</span></button>
+<p class="inst-ok" id="instOk" hidden>Приложение установлено. Ищите значок «Эвакуатор 09» на главном экране телефона.</p>
+<dl class="sheet"><div><dt>Android</dt><dd>Откройте эту страницу в Chrome и нажмите «Установить приложение». Если кнопки нет, откройте меню браузера (три точки справа вверху) и выберите «Установить приложение» или «Добавить на главный экран».</dd></div>
+<div><dt>iPhone</dt><dd>Откройте эту страницу в Safari, нажмите «Поделиться» внизу экрана и выберите «На экран Домой», затем «Добавить».</dd></div>
+<div><dt>Размер</dt><dd>Меньше 1 МБ. Не нужен Play Маркет или App Store, обновляется само.</dd></div></dl></div>'''
+    feats = ck(["Звонок диспетчеру одним нажатием, без поиска номера", "Отправка точной геолокации в WhatsApp: телефон сам определит, где вы стоите", "Открывается даже при слабом интернете на трассе", "Значок на главном экране рядом с другими приложениями"])
+    afaq = [("Это платно?", "Нет, приложение бесплатное."), ("Откуда устанавливать?", "Прямо с этой страницы, без Play Маркета и App Store. Установка занимает несколько секунд."),
+            ("Зачем приложению геолокация?", "Только чтобы отправить диспетчеру точку на карте, где стоит автомобиль. Без вашего нажатия координаты никуда не передаются.")]
+    body = f"""<section class="ph ph-s app-hero"><div class="wrap ph-in"><!--CRUMBS--><h1 data-app="{BRAND}">Приложение «Эвакуатор 09»</h1><p data-app="Эвакуатор в Караганде и межгород по Казахстану. {HOURS}. Нажмите «Где я», и диспетчер получит точку на карте.">Вызов эвакуатора в один тап: звонок, WhatsApp и отправка геолокации. Установите на телефон, чтобы номер всегда был под рукой.</p>{actions}</div></section>
+<div class="app-web">{blk("Установить на телефон", inst, "Бесплатно, без Play Маркета и App Store.")}
+{blk("Что умеет", feats)}{blk("Вопросы", faq_html(afaq))}</div>"""
+    write(url, page(url, f"Приложение «Эвакуатор 09» — вызов эвакуатора в Караганде с телефона", f"Бесплатное приложение для вызова эвакуатора в Караганде: звонок, WhatsApp и отправка геолокации в один тап. Установка без Play Маркета и App Store. Тел. {PHONE_LOCAL}.",
+                    body, crumbs=[(url, "Приложение")], ld=[ld_faq(afaq)], og="home", og_title="Приложение на телефон"))
+
 def build_meta():
     urls = [u for u in OG if u != "/404/"]
     sm = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if u == '/' else '0.8'}</priority></url>\n" for u in urls)
@@ -264,13 +286,20 @@ def build_meta():
          "## Районы Караганды", "- " + ", ".join(DISTRICTS), "", "## Пригороды", "- " + ", ".join(SUBURBS), "", "## Как вызвать"] + \
          [f"- {t}: {d}" for t, d in CALL_INFO] + ["", "## Частые вопросы"] + [f"- {q} {a}" for q, a in FAQ]
     (DIST / "llms.txt").write_text("\n".join(ll) + "\n", encoding="utf-8")
-    (DIST / "site.webmanifest").write_text(json.dumps({"name": BRAND, "short_name": "Эвакуатор", "start_url": "/", "display": "browser", "background_color": "#0f1115", "theme_color": "#0f1115",
-        "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), encoding="utf-8")
+    icons = [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": p} for n in (192, 512) for p in ("any", "maskable")]
+    (DIST / "site.webmanifest").write_text(json.dumps({"id": "/prilozhenie/", "name": BRAND, "short_name": "Эвакуатор 09", "lang": "ru", "dir": "ltr",
+        "description": f"Вызов эвакуатора в Караганде и межгород по Казахстану: звонок, WhatsApp и отправка геолокации в один тап.",
+        "start_url": "/prilozhenie/?app=1", "scope": "/", "display": "standalone", "orientation": "portrait",
+        "background_color": "#141414", "theme_color": "#111111", "categories": ["auto", "travel", "utilities"], "icons": icons,
+        "shortcuts": [{"name": "Позвонить диспетчеру", "short_name": "Позвонить", "url": "/prilozhenie/?do=call", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+                      {"name": "Отправить геолокацию в WhatsApp", "short_name": "Геолокация", "url": "/prilozhenie/?do=geo", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}]},
+        ensure_ascii=False), encoding="utf-8")
     (ROOT / "src" / "og_list.json").write_text(json.dumps(OG, ensure_ascii=False, indent=1), encoding="utf-8")
 
 def build_assets():
     shutil.copytree(ROOT / "assets", DIST / "assets", dirs_exist_ok=True)
     shutil.copy(ROOT / "src" / "app.js", DIST / "assets" / "app.js")
+    (DIST / "sw.js").write_text((ROOT / "src" / "sw.js").read_text(encoding="utf-8").replace("__VER__", VER), encoding="utf-8")
     if (ROOT / "images").exists(): shutil.copytree(ROOT / "images", DIST / "images", dirs_exist_ok=True)
     for f in ("favicon.ico", "icon-192.png", "icon-512.png", "apple-touch-icon.png"):
         if (ROOT / "assets" / f).exists(): shutil.copy(ROOT / "assets" / f, DIST / f)
@@ -278,5 +307,5 @@ def build_assets():
 if __name__ == "__main__":
     if DIST.exists(): shutil.rmtree(DIST)
     DIST.mkdir()
-    build_assets(); build_home(); build_services(); build_routes(); build_misc(); build_meta()
+    build_assets(); build_home(); build_services(); build_routes(); build_misc(); build_app(); build_meta()
     print("pages:", len(OG))

@@ -144,3 +144,63 @@
     return best ? { a: best.a, q: best.q, instant: best.instant } : null;
   }
 })();
+
+/* Эвакуатор 09: приложение на телефон (установка, офлайн, геолокация в WhatsApp) */
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var root = document.documentElement;
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (standalone && location.pathname.indexOf("/prilozhenie/") === 0) {
+    root.classList.add("is-app");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-app]"), function (el) { el.textContent = el.getAttribute("data-app"); });
+  }
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
+
+  /* установка */
+  var btn = $("#instBtn"), ok = $("#instOk"), deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    if (btn) btn.hidden = false;
+  });
+  if (btn) btn.addEventListener("click", function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () {
+    if (btn) btn.hidden = true; if (ok) ok.hidden = false;
+    if (window.gtag) try { window.gtag("event", "app_installed"); } catch (e) {}
+  });
+
+  /* геолокация → WhatsApp */
+  var geo = $("#appGeo"), st = $("#appSt");
+  function say(t) { if (st) st.textContent = t; }
+  function sendGeo() {
+    if (!geo) return;
+    var wa = geo.getAttribute("data-wa"), txt = geo.getAttribute("data-txt");
+    if (!navigator.geolocation) { say("Телефон не отдаёт геолокацию. Позвоните или напишите в WhatsApp адрес и ориентир."); return; }
+    say("Определяем, где вы…"); geo.disabled = true;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      geo.disabled = false;
+      var lat = p.coords.latitude.toFixed(6), lon = p.coords.longitude.toFixed(6);
+      var msg = txt + " https://maps.google.com/?q=" + lat + "," + lon;
+      say("Готово. Открываем WhatsApp, останется нажать «Отправить».");
+      location.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg);
+    }, function (err) {
+      geo.disabled = false;
+      say(err && err.code === 1
+        ? "Доступ к геолокации запрещён. Разрешите его в настройках браузера или напишите адрес в WhatsApp."
+        : "Не удалось определить место. Включите геолокацию на телефоне и попробуйте ещё раз.");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  if (geo) geo.addEventListener("click", sendGeo);
+
+  /* ярлыки значка: ?do=call / ?do=geo */
+  var act = new URLSearchParams(location.search).get("do");
+  if (act === "call") { var t = (window.EV || {}).tel; if (t) location.href = "tel:" + t; }
+  if (act === "geo") sendGeo();
+})();
